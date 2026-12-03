@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#1769aa">
+<title>RK Seva Tools</title>
+<style>
+:root{--blue:#1769aa;--bg:#f3f7fb;--ink:#172333;--muted:#64748b;--line:#dce5ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#1769aa,#124a80);color:white;padding:20px 16px 16px}
+header h1{margin:0;font-size:23px}header p{margin:5px 0 0;opacity:.9;font-size:13px}
+main{max-width:760px;margin:auto;padding:12px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 12px;scrollbar-width:thin}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:#234;padding:9px 12px;border-radius:22px;font-weight:650}
+nav button.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 0 12px;box-shadow:0 2px 8px #18324b0a}
+h2{font-size:18px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#f4f8fc;border-radius:11px;padding:11px}.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:20px}
+label{display:block;font-size:13px;color:#425267;margin:8px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd7e3;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:72px}button.primary{border:0;background:var(--blue);color:white;padding:11px 15px;border-radius:9px;font-weight:700;margin-top:10px}
+button.danger{border:0;background:#fff0f0;color:#a32222;padding:7px 10px;border-radius:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.entry{border-top:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.entry small{display:block;color:var(--muted);margin-top:3px}.amount{font-weight:750;white-space:nowrap}.positive{color:#16834a}.negative{color:#bd3333}
+.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{margin-top:0}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>RK Seva Tools</h1><p>Roz ka hisaab • Kharcha • Udhaar • Calculator</p></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="ledger">Debit-Credit</button><button data-tab="expense">Kharcha</button><button data-tab="loan">Udhaar</button><button data-tab="calc">Calculator</button><button data-tab="seva">Seva AI</button><button data-tab="reminder">Reminder</button><button data-tab="backup">Backup</button>
+</nav>
+<section id="ledger" class="panel active">
+<div class="card"><h2>Mahine ka hisaab</h2><label>Mahina</label><input type="month" id="month"><div class="stats" style="margin-top:10px">
+<div class="stat"><small>Opening Balance</small><b id="opening">₹0</b></div><div class="stat"><small>Total Jama</small><b id="credit">₹0</b></div><div class="stat"><small>Total Kharcha</small><b id="debit">₹0</b></div><div class="stat"><small>Closing Balance</small><b id="closing">₹0</b></div></div></div>
+<div class="card"><h2>Nayi entry jodein</h2><div class="row"><div><label>Entry type</label><select id="ltype"><option value="credit">Credit / Jama</option><option value="debit">Debit / Kharcha</option></select></div><div><label>Date</label><input type="date" id="ldate"></div></div><div class="row"><div><label>Amount (₹)</label><input type="number" id="lamount" min="0" step="0.01" placeholder="1000"></div><div><label>Category</label><select id="lcat"></select></div></div><label>Details</label><input id="lnote" placeholder="Jaise salary, petrol..."><button class="primary" id="addLedger">Entry Save Karein</button></div>
+<div class="card"><h2>Is mahine ki entries</h2><div id="ledgerList" class="muted">Abhi koi entry nahi.</div></div>
+</section>
+<section id="expense" class="panel">
+<div class="card"><h2>Kharcha Tracker</h2><div class="row"><div><label>Date</label><input type="date" id="edate"></div><div><label>Amount (₹)</label><input type="number" id="eamount" min="0" placeholder="500"></div></div><label>Category</label><select id="ecat"></select><label>Note</label><input id="enote" placeholder="Kis cheez ka kharcha"><button class="primary" id="addExpense">Kharcha Save Karein</button></div>
+<div class="card"><h2>Total kharcha: <span id="expenseTotal">₹0</span></h2><div id="expenseList" class="muted">Abhi koi kharcha nahi.</div></div>
+</section>
+<section id="loan" class="panel">
+<div class="card"><h2>Udhaar ka hisaab</h2><label>Naam</label><input id="person" placeholder="Kis vyakti ko / se"><div class="row"><div><label>Rakam (₹)</label><input id="uamount" type="number" min="0" placeholder="1000"></div><div><label>Prakar</label><select id="utype"><option value="given">Maine diya</option><option value="taken">Maine liya</option></select></div></div><label>Date</label><input id="udate" type="date"><label>Note</label><input id="unote" placeholder="Zaroori jankari"><button class="primary" id="addLoan">Udhaar Save Karein</button></div>
+<div class="card"><h2>Udhaar entries</h2><div id="loanSummary" class="muted"></div><div id="loanList"></div></div>
+</section>
+<section id="calc" class="panel">
+<div class="card"><h2>Calculator</h2><label>Calculator type</label><select id="ctype"><option value="basic">Basic ( + − × ÷ )</option><option value="percent">Percentage</option><option value="gst">GST</option><option value="discount">Discount</option><option value="interest">Simple Interest</option><option value="emi">Loan EMI</option></select>
+<div id="calcInputs"></div><button class="primary" id="calculate">Calculate</button><h2 id="calcResult" style="margin-top:14px">Result: —</h2></div>
+</section>
+<section id="seva" class="panel">
+<div class="card"><h2>Application Letter Helper</h2><p class="muted">Yeh offline format helper hai. Apni details bhariye aur application taiyar karein.</p><label>Kisko dena hai</label><input id="to" placeholder="सेवा में, प्राचार्य महोदय"><label>Vishay</label><input id="subject" placeholder="आवेदन का विषय"><label>Naam</label><input id="appname" placeholder="आपका नाम"><label>Application details</label><textarea id="body" placeholder="अपनी बात लिखें..."></textarea><button class="primary" id="makeLetter">Application Banayein</button><textarea id="letter" readonly placeholder="Application yahan taiyar hogi"></textarea><button class="primary" id="copyLetter">Copy karein</button></div>
+</section>
+<section id="reminder" class="panel">
+<div class="card"><h2>Reminder Notes</h2><p class="muted">Yahan notes save honge. Yeh phone alarm ya notification nahi bhejta.</p><label>Reminder / Note</label><input id="rnote" placeholder="Kya yaad rakhna hai?"><button class="primary" id="addReminder">Save Note</button><div id="reminderList"></div></div>
+</section>
+<section id="backup" class="panel">
+<div class="card"><h2>Data Backup</h2><p class="muted">Data isi browser mein save hota hai. Browser data clear karne par data mit sakta hai. Regular backup rakhein.</p><div class="actions"><button class="primary" id="export">Backup Download</button><button class="primary" id="importBtn">Backup Restore</button><input id="importFile" type="file" accept="application/json" hidden></div><button class="danger" id="clearAll" style="margin-top:14px">Saara data delete karein</button></div>
+</section>
+<p class="muted" style="text-align:center;padding:8px">RK Seva Tools • Data aapke device ke browser mein save hota hai</p>
+</main>
+<script>
+const KEY='rksevatools_v2';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"ledger":[],"expenses":[],"loans":[],"reminders":[]}');
+const cats=['Salary / Income','Petrol','Vegetable / Sabzi','Tea / Coffee','Nasta / Snacks','Travel Expenses','Grocery / Ration','Electricity / Water Bill','Mobile / Internet','Medical / Medicine','Household Expenses','Children Education','Clothes','Food / Restaurant','Personal Care','Other'];
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function fill(id){document.getElementById(id).innerHTML=cats.map(c=>`<option>${c}</option>`).join('')}
+fill('lcat');fill('ecat');
+const today=new Date();const iso=d=>{let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
+['ldate','edate','udate'].forEach(id=>document.getElementById(id).value=iso(today));
+document.getElementById('month').value=iso(today).slice(0,7);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+function monthData(m){let prev=db.ledger.filter(x=>x.date.slice(0,7)<m).sort((a,b)=>a.date.localeCompare(b.date));let bal=0;for(let x of prev)bal+=(x.type==='credit'?1:-1)*Number(x.amount);let arr=db.ledger.filter(x=>x.date.slice(0,7)===m);let cr=arr.filter(x=>x.type==='credit').reduce((s,x)=>s+Number(x.amount),0),dr=arr.filter(x=>x.type==='debit').reduce((s,x)=>s+Number(x.amount),0);return {bal,arr,cr,dr,close:bal+cr-dr}}
+function render(){
+let m=document.getElementById('month').value||iso(today).slice(0,7),d=monthData(m);
+['opening','credit','debit','closing'].forEach((id,i)=>document.getElementById(id).textContent=money([d.bal,d.cr,d.dr,d.close][i]));
+document.getElementById('ledgerList').innerHTML=d.arr.length?d.arr.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="entry"><div><b>${x.cat}</b><small>${x.date} • ${x.note||''}</small></div><span class="amount ${x.type==='credit'?'positive':'negative'}">${x.type==='credit'?'+':'−'}${money(x.amount)} <button class="danger" onclick="del('ledger','${x.id}')">×</button></span></div>`).join(''):'Abhi koi entry nahi.';
+let total=db.expenses.reduce((s,x)=>s+Number(x.amount),0);document.getElementById('expenseTotal').textContent=money(total);
+document.getElementById('expenseList').innerHTML=db.expenses.length?db.expenses.slice().reverse().map(x=>`<div class="entry"><div><b>${x.cat}</b><small>${x.date} • ${x.note||''}</small></div><span class="amount">${money(x.amount)} <button class="danger" onclick="del('expenses','${x.id}')">×</button></span></div>`).join(''):'Abhi koi kharcha nahi.';
+let given=db.loans.filter(x=>x.type==='given').reduce((s,x)=>s+ +x.amount,0),taken=db.loans.filter(x=>x.type==='taken').reduce((s,x)=>s+ +x.amount,0);
+document.getElementById('loanSummary').textContent=`Maine diya: ${money(given)} | Maine liya: ${money(taken)} | Net: ${money(given-taken)}`;
+document.getElementById('loanList').innerHTML=db.loans.length?db.loans.slice().reverse().map(x=>`<div class="entry"><div><b>${x.person}</b><small>${x.type==='given'?'Maine diya':'Maine liya'} • ${x.date} • ${x.note||''}</small></div><span class="amount">${money(x.amount)} <button class="danger" onclick="del('loans','${x.id}')">×</button></span></div>`).join(''):'Koi udhaar entry nahi.';
+document.getElementById('reminderList').innerHTML=db.reminders.map(x=>`<div class="entry"><span>${x.text}</span><button class="danger" onclick="del('reminders','${x.id}')">×</button></div>`).join('');
+}
+function del(k,id){db[k]=db[k].filter(x=>x.id!==id);save()}
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.getElementById('month').onchange=render;
+document.getElementById('addLedger').onclick=()=>{let a=+lamount.value;if(!(a>0)||!ldate.value)return alert('Date aur sahi amount bhariye');db.ledger.push({id:id(),type:ltype.value,date:ldate.value,amount:a,cat:lcat.value,note:lnote.value});lamount.value='';lnote.value='';save()};
+document.getElementById('addExpense').onclick=()=>{let a=+eamount.value;if(!(a>0)||!edate.value)return alert('Date aur sahi amount bhariye');db.expenses.push({id:id(),date:edate.value,amount:a,cat:ecat.value,note:enote.value});eamount.value='';enote.value='';save()};
+document.getElementById('addLoan').onclick=()=>{let a=+uamount.value;if(!person.value.trim()||!(a>0))return alert('Naam aur sahi amount bhariye');db.loans.push({id:id(),person:person.value,amount:a,type:utype.value,date:udate.value,note:unote.value});person.value='';uamount.value='';unote.value='';save()};
+document.getElementById('addReminder').onclick=()=>{if(!rnote.value.trim())return;db.reminders.push({id:id(),text:rnote.value});rnote.value='';save()};
+const ci=document.getElementById('calcInputs');
+function calcFields(){let t=ctype.value;let fields={basic:['Pehla number','Dusra number'],percent:['Kul rakam','Percentage'],gst:['Rakam','GST %'],discount:['Moolya','Discount %'],interest:['Principal','Rate % per year','Samay (years)'],emi:['Loan amount','Annual interest %','Months']};ci.innerHTML=(fields[t]||[]).map((n,i)=>`<label>${n}</label><input type="number" id="v${i}" step="any">`).join('')+(t==='basic'?'<label>Operation</label><select id="op"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select>':'')}
+ctype.onchange=calcFields;calcFields();
+document.getElementById('calculate').onclick=()=>{let t=ctype.value,v=[0,1,2].map(i=>Number(document.getElementById('v'+i)?.value||0)),r;
+if(t==='basic'){r=({'+' :v[0]+v[1],'-':v[0]-v[1],'*':v[0]*v[1],'/':v[1]?v[0]/v[1]:'Division by zero'})[op.value]}
+if(t==='percent')r=v[0]*v[1]/100;
+if(t==='gst')r=`GST: ${money(v[0]*v[1]/100)} | Total: ${money(v[0]*(1+v[1]/100))}`;
+if(t==='discount')r=`Discount: ${money(v[0]*v[1]/100)} | Final: ${money(v[0]*(1-v[1]/100))}`;
+if(t==='interest')r=`Interest: ${money(v[0]*v[1]*v[2]/100)} | Total: ${money(v[0]*(1+v[1]*v[2]/100))}`;
+if(t==='emi'){let p=v[0],rate=v[1]/1200,n=v[2];r=n>0?(rate===0?money(p/n):money(p*rate*Math.pow(1+rate,n)/(Math.pow(1+rate,n)-1))):'Months sahi bhariye'}
+document.getElementById('calcResult').textContent='Result: '+(typeof r==='number'?money(r):r)};
+document.getElementById('makeLetter').onclick=()=>{letter.value=`सेवा में,\n${to.value}\n\nविषय: ${subject.value}\n\nमहोदय/महोदया,\n${body.value}\n\nधन्यवाद।\nभवदीय,\n${appname.value}\nदिनांक: ${iso(new Date())}`};
+document.getElementById('copyLetter').onclick=()=>{letter.select();document.execCommand('copy');alert('Application copy ho gayi')};
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='RK_Seva_Tools_Backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>importFile.click();
+document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.ledger||!x.expenses||!x.loans||!x.reminders)throw 0;db=x;save();alert('Backup restore ho gaya')}catch(_){alert('Backup file sahi nahi hai')}};r.readAsText(f)};
+document.getElementById('clearAll').onclick=()=>{if(confirm('Kya aap sach mein saara data delete karna chahte hain?')){db={ledger:[],expenses:[],loans:[],reminders:[]};save()}};
+render();
+</script>
+</body></html>
